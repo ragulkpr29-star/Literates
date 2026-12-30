@@ -1,0 +1,467 @@
+/**
+ * Preview catalogue used ONLY when `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`
+ * are not yet configured in `.env`. Once Supabase is connected, ALL data is
+ * fetched strictly from PostgreSQL via Supabase.
+ *
+ * Mirrors supabase/migrations/20261224000003_seed_catalogue.sql (25 products, 5 categories).
+ */
+
+export const PREVIEW_CATEGORIES = [
+  {
+    id: 'cat-photo-frames',
+    name: 'Customized Photo Frames',
+    slug: 'photo-frames',
+    description: 'Handcrafted wooden, classic, collage, and LED photo frames personalized with your favourite memories.',
+    image_url: '/images/cat-photo-frames.jpg',
+    display_order: 1,
+    is_active: true,
+  },
+  {
+    id: 'cat-acrylic-gifts',
+    name: 'Acrylic Gifts',
+    slug: 'acrylic-gifts',
+    description: 'Crisp optical-grade acrylic name plates, frames, keychains, and desk stands tailored to your story.',
+    image_url: '/images/cat-acrylic-gifts.jpg',
+    display_order: 2,
+    is_active: true,
+  },
+  {
+    id: 'cat-home-decor',
+    name: 'Personalized Home Decor',
+    slug: 'home-decor',
+    description: 'Custom wall clocks, warm LED name lamps, wall hangings, and tabletop keepsakes.',
+    image_url: '/images/cat-home-decor.jpg',
+    display_order: 3,
+    is_active: true,
+  },
+  {
+    id: 'cat-accessories',
+    name: 'Personalized Accessories',
+    slug: 'accessories',
+    description: 'Everyday essentials including photo mugs, cushions, fridge magnets, and key holders.',
+    image_url: '/images/cat-accessories.jpg',
+    display_order: 4,
+    is_active: true,
+  },
+  {
+    id: 'cat-special-occasions',
+    name: 'Special Occasion Gifts',
+    slug: 'special-occasions',
+    description: 'Curated hampers, scrapbooks, couple sets, and keepsake boxes for birthdays and anniversaries.',
+    image_url: '/images/cat-special-occasions.jpg',
+    display_order: 5,
+    is_active: true,
+  },
+];
+
+function frameVariants(productId, basePrice, discountedPrice, material) {
+  return [
+    { id: `${productId}-v1`, product_id: productId, variant_name: '6 × 8 inches', size: '6 × 8 in', material, price: basePrice, discounted_price: discountedPrice, stock_quantity: 15, is_active: true, display_order: 1 },
+    { id: `${productId}-v2`, product_id: productId, variant_name: '8 × 10 inches', size: '8 × 10 in', material, price: basePrice + 20000, discounted_price: discountedPrice ? discountedPrice + 20000 : null, stock_quantity: 15, is_active: true, display_order: 2 },
+    { id: `${productId}-v3`, product_id: productId, variant_name: '10 × 12 inches', size: '10 × 12 in', material, price: basePrice + 40000, discounted_price: discountedPrice ? discountedPrice + 40000 : null, stock_quantity: 15, is_active: true, display_order: 3 },
+    { id: `${productId}-v4`, product_id: productId, variant_name: '12 × 18 inches', size: '12 × 18 in', material, price: basePrice + 70000, discounted_price: discountedPrice ? discountedPrice + 70000 : null, stock_quantity: 15, is_active: true, display_order: 4 },
+  ];
+}
+
+const catBySlug = Object.fromEntries(PREVIEW_CATEGORIES.map((c) => [c.slug, c]));
+
+function makeProduct(data) {
+  return {
+    ...data,
+    is_active: true,
+    category: catBySlug[data.category_slug] || null,
+    category_id: catBySlug[data.category_slug]?.id || null,
+    variants: data.variants || [],
+    reviews: [],
+    created_at: '2026-12-20T09:00:00Z',
+    updated_at: '2026-12-20T09:00:00Z',
+  };
+}
+
+export const PREVIEW_PRODUCTS = [
+  makeProduct({
+    id: 'p-1', name: 'Classic Single Photo Frame', slug: 'classic-single-photo-frame', category_slug: 'photo-frames',
+    description: 'Timeless matte-finish single photo frame with shatter-resistant clear front and sturdy rear easel. Ideal for desk displays or gallery walls.',
+    base_price: 49900, discounted_price: 39900, material: 'Engineered Wood & Matte Acrylic Front', images: ['/images/products/classic-single-photo-frame.jpg', '/images/cat-photo-frames.jpg'],
+    is_featured: true, stock_quantity: 40,
+    variants: frameVariants('p-1', 49900, 39900, 'Engineered Wood & Matte Acrylic Front'),
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Your Photograph' },
+      name: { enabled: true, required: false, label: 'Name / Caption (Optional)', maxLength: 40 },
+      message: { enabled: true, required: false, label: 'Short Message (Optional)', maxLength: 120 },
+      design: { enabled: true, required: false, label: 'Frame Border Finish', options: ['Classic Black', 'Warm Walnut', 'Ivory Matte'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-2', name: 'Premium Wooden Photo Frame', slug: 'premium-wooden-photo-frame', category_slug: 'photo-frames',
+    description: 'Rich grain wooden frame with chamfered bevel border and warm satin finish crafted to turn cherished portraits into heirloom wall decor.',
+    base_price: 69900, discounted_price: 59900, material: 'Solid Natural-Grain Wood', images: ['/images/products/premium-wooden-photo-frame.jpg', '/images/cat-photo-frames.jpg'],
+    is_featured: true, stock_quantity: 30,
+    variants: frameVariants('p-2', 69900, 59900, 'Solid Natural-Grain Wood'),
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Your Photograph' },
+      name: { enabled: true, required: false, label: 'Engraved Name / Date', maxLength: 50 },
+      message: { enabled: true, required: false, label: 'Custom Message', maxLength: 140 },
+      design: { enabled: true, required: false, label: 'Wood Stain', options: ['Teak Finish', 'Walnut Brown', 'Charcoal Oak'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-3', name: 'Couple Photo Frame', slug: 'couple-photo-frame', category_slug: 'photo-frames',
+    description: 'Romantic personalized frame crafted for anniversaries, engagements, and weddings with custom couple names and date typography.',
+    base_price: 79900, discounted_price: 64900, material: 'Matte Wood & Archival Photo Print', images: ['/images/products/couple-photo-frame.jpg', '/images/cat-photo-frames.jpg'],
+    is_featured: true, stock_quantity: 25,
+    variants: frameVariants('p-3', 79900, 64900, 'Matte Wood & Archival Photo Print'),
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Couple Photograph' },
+      name: { enabled: true, required: true, label: 'Couple Names', maxLength: 60 },
+      message: { enabled: true, required: false, label: 'Date or Quote', maxLength: 120 },
+      design: { enabled: true, required: false, label: 'Layout Style', options: ['Minimal Editorial', 'Floral Blush', 'Dark Plum Accent'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-4', name: 'Family Collage Photo Frame', slug: 'family-collage-photo-frame', category_slug: 'photo-frames',
+    description: 'Multi-layout collage frame designed to celebrate family gatherings, milestones, and everyday warmth under a single cohesive mount.',
+    base_price: 109900, discounted_price: 89900, material: 'Hardwood Composite & UV Archival Print', images: ['/images/products/family-collage-photo-frame.jpg', '/images/cat-photo-frames.jpg'],
+    is_featured: false, stock_quantity: 20,
+    variants: frameVariants('p-4', 109900, 89900, 'Hardwood Composite & UV Archival Print'),
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Primary Photograph' },
+      name: { enabled: true, required: false, label: 'Family Title', maxLength: 50 },
+      message: { enabled: true, required: false, label: 'Subtitle / Year', maxLength: 100 },
+      design: { enabled: true, required: false, label: 'Grid Style', options: ['4-Photo Classic', '6-Photo Mosaic', 'Heart Collage'] },
+      notes: { enabled: true, required: false, label: 'Layout Notes', maxLength: 300 },
+    },
+  }),
+  makeProduct({
+    id: 'p-5', name: 'Birthday Photo Frame', slug: 'birthday-photo-frame', category_slug: 'photo-frames',
+    description: 'Celebration frame pairing a high-resolution portrait with custom birthday lettering, age badge, and warm wish note.',
+    base_price: 64900, discounted_price: 54900, material: 'Engineered Wood & Satin Print', images: ['/images/products/birthday-photo-frame.jpg', '/images/cat-photo-frames.jpg'],
+    is_featured: false, stock_quantity: 35,
+    variants: frameVariants('p-5', 64900, 54900, 'Engineered Wood & Satin Print'),
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Birthday Photograph' },
+      name: { enabled: true, required: true, label: 'Recipient Name', maxLength: 40 },
+      message: { enabled: true, required: true, label: 'Birthday Wish', maxLength: 160 },
+      design: { enabled: true, required: false, label: 'Theme', options: ['Soft Blush & Gold', 'Minimal Ivory', 'Midnight Charcoal'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-6', name: 'LED Photo Frame', slug: 'led-photo-frame', category_slug: 'photo-frames',
+    description: 'Backlit frame with soft warm-white LED illumination that gently highlights your photograph as ambient evening decor.',
+    base_price: 129900, discounted_price: 109900, material: 'Wooden Housing, Diffused Acrylic & USB LED', images: ['/images/products/led-photo-frame.jpg', '/images/cat-home-decor.jpg'],
+    is_featured: true, stock_quantity: 20,
+    variants: frameVariants('p-6', 129900, 109900, 'Wooden Housing & USB LED'),
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Photograph' },
+      name: { enabled: true, required: false, label: 'Name / Title', maxLength: 40 },
+      message: { enabled: true, required: false, label: 'Glow Caption', maxLength: 100 },
+      design: { enabled: true, required: false, label: 'Light Tone', options: ['Warm White', 'Soft Amber'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-7', name: 'Acrylic Name Plate', slug: 'acrylic-name-plate', category_slug: 'acrylic-gifts',
+    description: 'Weather-resistant glossy acrylic house or office name plate with crisp metallic lettering and concealed mounting studs.',
+    base_price: 119900, discounted_price: 99900, material: 'Cast Acrylic & Laser-Cut Lettering', images: ['/images/products/acrylic-name-plate.jpg', '/images/cat-acrylic-gifts.jpg'],
+    is_featured: true, stock_quantity: 25,
+    variants: [
+      { id: 'p-7-v1', product_id: 'p-7', variant_name: '12 × 6 inches', size: '12 × 6 in', material: 'Cast Acrylic', price: 119900, discounted_price: 99900, stock_quantity: 15, is_active: true },
+      { id: 'p-7-v2', product_id: 'p-7', variant_name: '16 × 8 inches', size: '16 × 8 in', material: 'Cast Acrylic', price: 154900, discounted_price: 134900, stock_quantity: 15, is_active: true },
+      { id: 'p-7-v3', product_id: 'p-7', variant_name: '18 × 10 inches', size: '18 × 10 in', material: 'Cast Acrylic', price: 179900, discounted_price: 159900, stock_quantity: 15, is_active: true },
+    ],
+    customization_schema: {
+      photo: { enabled: false, required: false },
+      name: { enabled: true, required: true, label: 'Name / House Name', maxLength: 60 },
+      message: { enabled: true, required: false, label: 'Subtitle / Flat No.', maxLength: 80 },
+      design: { enabled: true, required: true, label: 'Font & Finish Design', options: ['Serif Gold on Charcoal', 'Modern White on Plum', 'Clear Frost with Black Text'] },
+      notes: { enabled: true, required: false, label: 'Mounting Notes', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-8', name: 'Personalized Acrylic Photo Frame', slug: 'personalized-acrylic-photo-frame', category_slug: 'acrylic-gifts',
+    description: 'Crystal-clear freestanding acrylic block displaying your UV-printed photo with vivid edge clarity and depth.',
+    base_price: 89900, discounted_price: 74900, material: 'Optical-Grade Cast Acrylic', images: ['/images/products/personalized-acrylic-photo-frame.jpg', '/images/cat-acrylic-gifts.jpg'],
+    is_featured: false, stock_quantity: 30,
+    variants: [
+      { id: 'p-8-v1', product_id: 'p-8', variant_name: '6 × 8 inches', size: '6 × 8 in', material: 'Cast Acrylic', price: 89900, discounted_price: 74900, stock_quantity: 15, is_active: true },
+      { id: 'p-8-v2', product_id: 'p-8', variant_name: '8 × 10 inches', size: '8 × 10 in', material: 'Cast Acrylic', price: 114900, discounted_price: 99900, stock_quantity: 15, is_active: true },
+      { id: 'p-8-v3', product_id: 'p-8', variant_name: '10 × 12 inches', size: '10 × 12 in', material: 'Cast Acrylic', price: 139900, discounted_price: 124900, stock_quantity: 15, is_active: true },
+    ],
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Photograph' },
+      name: { enabled: true, required: false, label: 'Name / Title', maxLength: 40 },
+      message: { enabled: true, required: false, label: 'Short Caption', maxLength: 100 },
+      design: { enabled: true, required: false, label: 'Orientation', options: ['Portrait', 'Landscape', 'Square'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-9', name: 'Acrylic Photo Keychain', slug: 'acrylic-photo-keychain', category_slug: 'acrylic-gifts',
+    description: 'Pocket-sized double-sided acrylic photo keychain with polished edges and durable brushed metal keyring.',
+    base_price: 24900, discounted_price: 19900, material: 'Clear Cast Acrylic & Metal Ring', images: ['/images/products/acrylic-photo-keychain.jpg', '/images/cat-acrylic-gifts.jpg'],
+    is_featured: false, stock_quantity: 80,
+    variants: [
+      { id: 'p-9-v1', product_id: 'p-9', variant_name: 'Single Piece', size: 'Standard', material: 'Cast Acrylic', price: 24900, discounted_price: 19900, stock_quantity: 40, is_active: true },
+      { id: 'p-9-v2', product_id: 'p-9', variant_name: 'Set of 2', size: '2 pcs', material: 'Cast Acrylic', price: 42900, discounted_price: 37900, stock_quantity: 40, is_active: true },
+    ],
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Photograph' },
+      name: { enabled: true, required: false, label: 'Reverse Side Text / Name', maxLength: 30 },
+      design: { enabled: true, required: true, label: 'Shape Selection', options: ['Rectangle', 'Heart', 'Circle', 'Spotify-Style Plaque'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 200 },
+    },
+  }),
+  makeProduct({
+    id: 'p-10', name: 'Customized Acrylic Desk Stand', slug: 'customized-acrylic-desk-stand', category_slug: 'acrylic-gifts',
+    description: 'Sleek personalized desk plaque featuring your photo, name, or motivational quote on a slotted wooden or black acrylic base.',
+    base_price: 59900, discounted_price: 49900, material: 'Clear Acrylic & Slotted Wood Base', images: ['/images/products/customized-acrylic-desk-stand.jpg', '/images/cat-acrylic-gifts.jpg'],
+    is_featured: false, stock_quantity: 35,
+    customization_schema: {
+      photo: { enabled: true, required: false, label: 'Upload Photograph (Optional)' },
+      name: { enabled: true, required: true, label: 'Name / Designation', maxLength: 50 },
+      message: { enabled: true, required: false, label: 'Quote or Message', maxLength: 120 },
+      design: { enabled: true, required: false, label: 'Stand Base', options: ['Natural Wood', 'Matte Black Acrylic'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-11', name: 'Customized Wall Clock', slug: 'customized-wall-clock', category_slug: 'home-decor',
+    description: 'Silent-sweep round wall clock printed with your custom photograph, family portrait, or bespoke message dial.',
+    base_price: 99900, discounted_price: 84900, material: 'Acrylic Dial & Silent Quartz Movement', images: ['/images/products/customized-wall-clock.jpg', '/images/cat-home-decor.jpg'],
+    is_featured: true, stock_quantity: 25,
+    variants: [
+      { id: 'p-11-v1', product_id: 'p-11', variant_name: '10 inch diameter', size: '10 in', material: 'Acrylic Dial', price: 99900, discounted_price: 84900, stock_quantity: 15, is_active: true },
+      { id: 'p-11-v2', product_id: 'p-11', variant_name: '12 inch diameter', size: '12 in', material: 'Acrylic Dial', price: 119900, discounted_price: 104900, stock_quantity: 15, is_active: true },
+      { id: 'p-11-v3', product_id: 'p-11', variant_name: '14 inch diameter', size: '14 in', material: 'Acrylic Dial', price: 139900, discounted_price: 124900, stock_quantity: 15, is_active: true },
+    ],
+    customization_schema: {
+      photo: { enabled: true, required: false, label: 'Upload Photograph (Optional)' },
+      name: { enabled: true, required: false, label: 'Title / Family Name', maxLength: 40 },
+      message: { enabled: true, required: false, label: 'Personalized Message', maxLength: 100 },
+      design: { enabled: true, required: false, label: 'Dial Style', options: ['Minimal Numerals', 'Roman Gold', 'Full-Bleed Photo'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-12', name: 'Personalized LED Name Lamp', slug: 'personalized-led-name-lamp', category_slug: 'home-decor',
+    description: 'Warm-glow laser-engraved acrylic illusion lamp showcasing a custom name or silhouette seated in a solid wood LED base.',
+    base_price: 109900, discounted_price: 89900, material: 'Laser-Engraved Acrylic & Wood LED Base', images: ['/images/products/personalized-led-name-lamp.jpg', '/images/cat-home-decor.jpg'],
+    is_featured: true, stock_quantity: 25,
+    customization_schema: {
+      photo: { enabled: true, required: false, label: 'Upload Photo / Silhouette (Optional)' },
+      name: { enabled: true, required: true, label: 'Name to Engrave', maxLength: 30 },
+      message: { enabled: true, required: false, label: 'Subtitle / Date', maxLength: 60 },
+      design: { enabled: true, required: false, label: 'Style', options: ['Couple Script', 'Minimal Monogram', 'Floral Wreath'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-13', name: 'Customized Wall Hanging', slug: 'customized-wall-hanging', category_slug: 'home-decor',
+    description: 'Hand-finished layered wooden wall hanging accented with custom quotes, names, and braided cord for living rooms or entryways.',
+    base_price: 74900, discounted_price: 62900, material: 'Layered MDF Wood & Cotton Cord', images: ['/images/products/customized-wall-hanging.jpg', '/images/cat-home-decor.jpg'],
+    is_featured: false, stock_quantity: 25,
+    customization_schema: {
+      photo: { enabled: true, required: false, label: 'Upload Photo (Optional)' },
+      name: { enabled: true, required: true, label: 'Family / Space Name', maxLength: 40 },
+      message: { enabled: true, required: false, label: 'Welcome Quote / Verse', maxLength: 120 },
+      design: { enabled: true, required: false, label: 'Palette', options: ['Walnut & Gold', 'Ivory & Blush', 'Charcoal & Cream'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-14', name: 'Personalized Table Decor', slug: 'personalized-table-decor', category_slug: 'home-decor',
+    description: 'Sculpted tabletop keepsake piece combining warm wood accents with engraved initials, dates, or a cherished mini portrait.',
+    base_price: 59900, discounted_price: 49900, material: 'Natural Wood & UV Printed Insert', images: ['/images/products/personalized-table-decor.jpg', '/images/cat-home-decor.jpg'],
+    is_featured: false, stock_quantity: 30,
+    customization_schema: {
+      photo: { enabled: true, required: false, label: 'Upload Photograph (Optional)' },
+      name: { enabled: true, required: true, label: 'Name / Initials', maxLength: 35 },
+      message: { enabled: true, required: false, label: 'Date or Quote', maxLength: 90 },
+      design: { enabled: true, required: false, label: 'Finish', options: ['Warm Gold Trim', 'Matte Black Trim'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-15', name: 'Customized Photo Mug', slug: 'customized-photo-mug', category_slug: 'accessories',
+    description: 'High-gloss ceramic coffee mug featuring crisp wrap-around photo printing paired with your custom greeting or name.',
+    base_price: 34900, discounted_price: 27900, material: 'High-Gloss Ceramic (325 ml)', images: ['/images/products/customized-photo-mug.jpg', '/images/cat-accessories.jpg'],
+    is_featured: true, stock_quantity: 60,
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Photograph' },
+      name: { enabled: true, required: false, label: 'Name on Mug', maxLength: 35 },
+      message: { enabled: true, required: false, label: 'Custom Message', maxLength: 100 },
+      design: { enabled: true, required: false, label: 'Mug Style', options: ['Classic White', 'Inside Blush Pink', 'Black Magic Color-Reveal'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 200 },
+    },
+  }),
+  makeProduct({
+    id: 'p-16', name: 'Personalized Photo Cushion', slug: 'personalized-photo-cushion', category_slug: 'accessories',
+    description: 'Soft satin-weave square cushion with vibrant edge-to-edge photo printing and concealed zipper closure.',
+    base_price: 59900, discounted_price: 49900, material: 'Soft Satin-Weave Cover & Polyfill Insert', images: ['/images/products/personalized-photo-cushion.jpg', '/images/cat-accessories.jpg'],
+    is_featured: false, stock_quantity: 30,
+    variants: [
+      { id: 'p-16-v1', product_id: 'p-16', variant_name: '12 × 12 inches', size: '12 × 12 in', material: 'Satin-Weave Cushion', price: 59900, discounted_price: 49900, stock_quantity: 15, is_active: true },
+      { id: 'p-16-v2', product_id: 'p-16', variant_name: '16 × 16 inches', size: '16 × 16 in', material: 'Satin-Weave Cushion', price: 79900, discounted_price: 69900, stock_quantity: 15, is_active: true },
+    ],
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Photograph' },
+      name: { enabled: true, required: false, label: 'Name / Caption', maxLength: 40 },
+      message: { enabled: true, required: false, label: 'Message', maxLength: 100 },
+      design: { enabled: true, required: false, label: 'Border Colour', options: ['Ivory', 'Soft Blush', 'Deep Plum'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 200 },
+    },
+  }),
+  makeProduct({
+    id: 'p-17', name: 'Customized Photo Magnet', slug: 'customized-photo-magnet', category_slug: 'accessories',
+    description: 'Set of crisp laminated fridge magnets turning everyday snapshots into bright keepsakes for kitchens and magnetic boards.',
+    base_price: 29900, discounted_price: 24900, material: 'Laminated Print & Flexible Magnet Sheet', images: ['/images/products/customized-photo-magnet.jpg', '/images/cat-accessories.jpg'],
+    is_featured: false, stock_quantity: 70,
+    variants: [
+      { id: 'p-17-v1', product_id: 'p-17', variant_name: 'Set of 2', size: '3 × 3 in', material: 'Laminated Magnet', price: 29900, discounted_price: 24900, stock_quantity: 40, is_active: true },
+      { id: 'p-17-v2', product_id: 'p-17', variant_name: 'Set of 4', size: '3 × 3 in', material: 'Laminated Magnet', price: 47900, discounted_price: 42900, stock_quantity: 40, is_active: true },
+      { id: 'p-17-v3', product_id: 'p-17', variant_name: 'Set of 6', size: '3 × 3 in', material: 'Laminated Magnet', price: 61900, discounted_price: 56900, stock_quantity: 40, is_active: true },
+    ],
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Photograph' },
+      name: { enabled: true, required: false, label: 'Caption / Date', maxLength: 30 },
+      design: { enabled: true, required: false, label: 'Shape', options: ['Square', 'Polaroid Style', 'Heart'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 200 },
+    },
+  }),
+  makeProduct({
+    id: 'p-18', name: 'Personalized Key Holder', slug: 'personalized-key-holder', category_slug: 'accessories',
+    description: 'Wall-mounted wooden key organizer engraved with your family name and fitted with durable brass-toned hooks.',
+    base_price: 64900, discounted_price: 52900, material: 'Wood Panel & 5 Metal Hooks', images: ['/images/products/personalized-key-holder.jpg', '/images/cat-accessories.jpg'],
+    is_featured: false, stock_quantity: 30,
+    customization_schema: {
+      photo: { enabled: false, required: false },
+      name: { enabled: true, required: true, label: 'Family / Home Name', maxLength: 40 },
+      message: { enabled: true, required: false, label: 'Tagline (e.g. Home Sweet Home)', maxLength: 70 },
+      design: { enabled: true, required: false, label: 'Finish', options: ['Walnut & Gold', 'Charcoal & Gold', 'Natural Oak'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 200 },
+    },
+  }),
+  makeProduct({
+    id: 'p-19', name: 'Birthday Gift Frame', slug: 'birthday-gift-frame', category_slug: 'special-occasions',
+    description: 'Curated gift-ready birthday frame complete with personalized wish typography, ribbon-tied kraft sleeve, and keepsake print.',
+    base_price: 79900, discounted_price: 67900, material: 'Wood Frame & Gift-Wrapped Presentation', images: ['/images/products/birthday-gift-frame.jpg', '/images/cat-special-occasions.jpg'],
+    is_featured: false, stock_quantity: 25,
+    variants: frameVariants('p-19', 79900, 67900, 'Wood Frame & Gift Wrap'),
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Birthday Photograph' },
+      name: { enabled: true, required: true, label: 'Recipient Name', maxLength: 40 },
+      message: { enabled: true, required: true, label: 'Birthday Note', maxLength: 160 },
+      design: { enabled: true, required: false, label: 'Card Accent', options: ['Blush Rose', 'Gold Foil Style', 'Classic Ivory'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-20', name: 'Anniversary Gift', slug: 'anniversary-gift', category_slug: 'special-occasions',
+    description: 'Thoughtful anniversary keepsake pairing a personalized couple plaque with a custom milestone message and gift packaging.',
+    base_price: 129900, discounted_price: 109900, material: 'Acrylic Plaque, Wood Base & Keepsake Box', images: ['/images/products/anniversary-gift.jpg', '/images/cat-special-occasions.jpg'],
+    is_featured: true, stock_quantity: 20,
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Couple Photograph' },
+      name: { enabled: true, required: true, label: 'Couple Names', maxLength: 60 },
+      message: { enabled: true, required: true, label: 'Anniversary Year / Message', maxLength: 160 },
+      design: { enabled: true, required: false, label: 'Theme', options: ['Plum & Gold', 'Ivory & Blush', 'Minimal Black'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-21', name: 'Couple Gift Set', slug: 'couple-gift-set', category_slug: 'special-occasions',
+    description: 'Coordinated gift box featuring a custom photo frame, matching acrylic keychains, and a personalized message card.',
+    base_price: 149900, discounted_price: 124900, material: 'Mixed Wood, Acrylic & Rigid Gift Box', images: ['/images/products/couple-gift-set.jpg', '/images/cat-special-occasions.jpg'],
+    is_featured: true, stock_quantity: 18,
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Couple Photograph' },
+      name: { enabled: true, required: true, label: 'Couple Names', maxLength: 60 },
+      message: { enabled: true, required: true, label: 'Message Card Text', maxLength: 200 },
+      design: { enabled: true, required: false, label: 'Box Ribbon Colour', options: ['Magenta Blush', 'Muted Gold', 'Deep Plum'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-22', name: 'Personalized Scrapbook', slug: 'personalized-scrapbook', category_slug: 'special-occasions',
+    description: 'Artisan bound memory book with matte cardstock pages, custom monogrammed cover, and space for notes and polaroid prints.',
+    base_price: 99900, discounted_price: 84900, material: 'Hardcover Linen Finish & Acid-Free Cardstock', images: ['/images/products/personalized-scrapbook.jpg', '/images/cat-special-occasions.jpg'],
+    is_featured: false, stock_quantity: 20,
+    customization_schema: {
+      photo: { enabled: true, required: false, label: 'Upload Cover Photo (Optional)' },
+      name: { enabled: true, required: true, label: 'Cover Title / Name', maxLength: 50 },
+      message: { enabled: true, required: false, label: 'Dedication Note', maxLength: 180 },
+      design: { enabled: true, required: false, label: 'Cover Colour', options: ['Soft Blush', 'Deep Plum', 'Warm Ivory'] },
+      notes: { enabled: true, required: false, label: 'Theme Notes', maxLength: 300 },
+    },
+  }),
+  makeProduct({
+    id: 'p-23', name: 'Customized Gift Hamper', slug: 'customized-gift-hamper', category_slug: 'special-occasions',
+    description: 'Tailored celebration hamper combining a personalized mug, photo frame, mini magnet, and custom wish card in a presentation box.',
+    base_price: 169900, discounted_price: 139900, material: 'Assorted Keepsakes & Rigid Keepsake Box', images: ['/images/products/customized-gift-hamper.jpg', '/images/cat-special-occasions.jpg'],
+    is_featured: false, stock_quantity: 15,
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Lead Photograph' },
+      name: { enabled: true, required: true, label: 'Recipient Name', maxLength: 45 },
+      message: { enabled: true, required: true, label: 'Occasion & Wish Card', maxLength: 200 },
+      design: { enabled: true, required: false, label: 'Occasion Style', options: ['Birthday', 'Anniversary', 'Thank You / Festive'] },
+      notes: { enabled: true, required: false, label: 'Custom Preferences', maxLength: 300 },
+    },
+  }),
+  makeProduct({
+    id: 'p-24', name: 'Friendship Gift Set', slug: 'friendship-gift-set', category_slug: 'special-occasions',
+    description: 'Heartfelt trio designed for best friends: a custom photo mug, keyring, and printed desk quote card wrapped ready to gift.',
+    base_price: 89900, discounted_price: 74900, material: 'Ceramic, Acrylic & Gift Box', images: ['/images/products/friendship-gift-set.jpg', '/images/cat-special-occasions.jpg'],
+    is_featured: false, stock_quantity: 25,
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Best Friends Photograph' },
+      name: { enabled: true, required: true, label: 'Friend Name(s)', maxLength: 50 },
+      message: { enabled: true, required: false, label: 'Inside Joke or Note', maxLength: 160 },
+      design: { enabled: true, required: false, label: 'Card Style', options: ['Warm Pastel', 'Classic Minimal'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 250 },
+    },
+  }),
+  makeProduct({
+    id: 'p-25', name: 'Special Memory Gift Box', slug: 'special-memory-gift-box', category_slug: 'special-occasions',
+    description: 'Signature rigid keepsake box containing a framed portrait, printed mini-album cards, and a handwritten-style message insert.',
+    base_price: 159900, discounted_price: 134900, material: 'Rigid Keepsake Box, Wood Frame & Cardstock', images: ['/images/products/special-memory-gift-box.jpg', '/images/cat-special-occasions.jpg'],
+    is_featured: false, stock_quantity: 15,
+    customization_schema: {
+      photo: { enabled: true, required: true, label: 'Upload Featured Photograph' },
+      name: { enabled: true, required: true, label: 'Recipient / Title', maxLength: 50 },
+      message: { enabled: true, required: true, label: 'Memory Letter / Note', maxLength: 240 },
+      design: { enabled: true, required: false, label: 'Box Theme', options: ['Charcoal & Gold', 'Blush & Ivory'] },
+      notes: { enabled: true, required: false, label: 'Additional Instructions', maxLength: 300 },
+    },
+  }),
+];
+
+export const PREVIEW_TESTIMONIALS = [
+  {
+    id: 't-1',
+    author_name: 'Sample Customer A',
+    city: 'Erode',
+    quote: 'This is a sample preview entry. Replace with verified customer feedback from the Admin Dashboard before going live.',
+    rating: 5,
+    is_sample: true,
+  },
+  {
+    id: 't-2',
+    author_name: 'Sample Customer B',
+    city: 'Coimbatore',
+    quote: 'Placeholder card showing how genuine reviews of your personalized gifts will appear once published.',
+    rating: 5,
+    is_sample: true,
+  },
+  {
+    id: 't-3',
+    author_name: 'Sample Customer C',
+    city: 'Chennai',
+    quote: 'Development preview testimonial — authentic customer stories will be added as orders are fulfilled.',
+    rating: 5,
+    is_sample: true,
+  },
+];

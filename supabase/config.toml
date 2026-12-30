@@ -1,0 +1,51 @@
+project_id = "literates-art-emporium"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["https://localhost:5173"]
+jwt_expiry = 3600
+enable_signup = true
+
+[functions.create-razorpay-order]
+verify_jwt = false
+entrypoint = "./functions/create-razorpay-order/index.js"
+
+[functions.verify-razorpay-payment]
+verify_jwt = false
+entrypoint = "./functions/verify-razorpay-payment/index.js"
+
+[functions.razorpay-webhook]
+verify_jwt = false
+entrypoint = "./functions/razorpay-webhook/index.js"
+
+[functions.create-refund]
+verify_jwt = true
+entrypoint = "./functions/create-refund/index.js"
+
+[functions.track-order]
+verify_jwt = false
+entrypoint = "./functions/track-order/index.js"
+
+[functions.get-upload-url]
+verify_jwt = false
+entrypoint = "./functions/get-upload-url/index.js"
+
+[functions.get-signed-asset-url]
+verify_jwt = false
+entrypoint = "./functions/get-signed-asset-url/index.js"
