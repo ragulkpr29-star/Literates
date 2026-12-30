@@ -462,7 +462,10 @@ AND NOT EXISTS (SELECT 1 FROM public.product_variants pv WHERE pv.product_id = p
 -- Clearly-labelled SAMPLE testimonials (for development preview only)
 -- ------------------------------------------------------------------------------
 INSERT INTO public.testimonials (author_name, city, quote, rating, is_sample, is_active, display_order)
-VALUES
+SELECT v.author_name, v.city, v.quote, v.rating, v.is_sample, v.is_active, v.display_order
+FROM (VALUES
   ('Sample Customer A', 'Erode', 'This is a sample preview testimonial. Replace with verified customer feedback from the Admin Dashboard before going live.', 5, TRUE, TRUE, 1),
   ('Sample Customer B', 'Coimbatore', 'Placeholder entry demonstrating how real customer stories about personalized gifts will appear on the homepage.', 5, TRUE, TRUE, 2),
-  ('Sample Customer C', 'Chennai', 'Development sample review — authentic customer reviews will be published here once collected.', 5, TRUE, TRUE, 3);
+  ('Sample Customer C', 'Chennai', 'Development sample review — authentic customer reviews will be published here once collected.', 5, TRUE, TRUE, 3)
+) AS v(author_name, city, quote, rating, is_sample, is_active, display_order)
+WHERE NOT EXISTS (SELECT 1 FROM public.testimonials);

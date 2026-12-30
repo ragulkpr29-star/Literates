@@ -194,7 +194,9 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN
+  IF current_user NOT IN ('postgres', 'supabase_admin')
+     AND COALESCE(auth.role(), '') IS DISTINCT FROM 'service_role'
+     AND COALESCE(current_setting('request.jwt.claim.role', true), '') IS DISTINCT FROM 'service_role' THEN
     IF NEW.payment_status IS DISTINCT FROM OLD.payment_status
        OR NEW.total_amount IS DISTINCT FROM OLD.total_amount
        OR NEW.subtotal IS DISTINCT FROM OLD.subtotal

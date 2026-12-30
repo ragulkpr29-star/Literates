@@ -54,7 +54,9 @@ SET search_path = public
 AS $$
 BEGIN
   IF (NEW.role IS DISTINCT FROM OLD.role OR NEW.is_active IS DISTINCT FROM OLD.is_active) THEN
-    IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role'
+    IF current_user NOT IN ('postgres', 'supabase_admin')
+       AND COALESCE(auth.role(), '') IS DISTINCT FROM 'service_role'
+       AND COALESCE(current_setting('request.jwt.claim.role', true), '') IS DISTINCT FROM 'service_role'
        AND NOT EXISTS (
          SELECT 1 FROM public.profiles p
          WHERE p.id = auth.uid() AND p.role = 'admin'
